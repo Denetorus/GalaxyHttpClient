@@ -7,10 +7,10 @@ MIT. Copyright (c) 2026 Mylnikov Denis.
 
 ## Установка
 
-Пакет подготовлен к публикации, но пока не опубликован. После публикации:
+Версия **0.1.0** доступна через [Packagist](https://packagist.org/packages/denetorus/galaxy-http-client):
 
 ```sh
-composer require denetorus/galaxy-http-client
+composer require denetorus/galaxy-http-client:0.1.0
 ```
 
 Для работы нужны PHP >=8.4, ext-curl и GalaxyResult ^0.2.0 из Packagist. Result — обязательная зависимость Composer,
