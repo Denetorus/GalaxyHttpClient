@@ -1,0 +1,19 @@
+{
+  "name": "denetorus/galaxy-http-client",
+  "description": "Standalone cURL HTTP client with raw responses and structured GalaxyResult outcomes.",
+  "type": "library",
+  "require": {
+    "php": ">=8.4",
+    "ext-curl": "*",
+    "denetorus/galaxy-result": "^0.2.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Galaxy\\HttpClient\\": "src/"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "@php tests/run.php"
+  }
+}
