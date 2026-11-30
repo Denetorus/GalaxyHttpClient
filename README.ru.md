@@ -7,13 +7,11 @@ MIT. Copyright (c) 2026 Mylnikov Denis.
 
 ## Установка
 
-Версия **0.1.0** доступна через [Packagist](https://packagist.org/packages/denetorus/galaxy-http-client):
+Версия **0.2.0** доступна через [Packagist](https://packagist.org/packages/denetorus/galaxy-http-client):
 
 ```sh
-composer require denetorus/galaxy-http-client:0.1.0
+composer require denetorus/galaxy-http-client:0.2.0
 ```
-
-Требования и примеры ниже относятся к текущим исходникам. Опубликованная версия 0.1.0 использует GalaxyResult ^0.2.0 и метод `getCode()`.
 
 Для работы нужны PHP >=8.4, ext-curl и GalaxyResult ^0.3.0 из Packagist. Result — обязательная зависимость Composer,
 даже при использовании только обычных ответов. GalaxyApplication, GalaxyValidation, контейнер фреймворка и HTTP-сервер
