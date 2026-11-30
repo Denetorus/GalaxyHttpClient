@@ -9,7 +9,7 @@ use Galaxy\HttpClient\Exception\TransportException;
 final class Redirect
 {
 
-    public static function sameOrigin(string $base, string $location): string
+    public static function resolveSameOriginUrl(string $base, string $location): string
     {
 
         $old = parse_url($base);

@@ -16,16 +16,16 @@ final class GHttpClient implements HttpClientInterface
 
     public function __construct(private float $connectTimeout = 10.0, private float $timeout = 60.0)
     {
-        self::milliseconds($connectTimeout);
-        self::milliseconds($timeout);
+        self::convertTimeoutToMilliseconds($connectTimeout);
+        self::convertTimeoutToMilliseconds($timeout);
     }
 
     public function requestResult(string $method, string $url, array $options = []): GResult
     {
         try {
-            return HttpResult::fromResponse($this->request($method, $url, $options));
+            return HttpResult::createFromResponse($this->request($method, $url, $options));
         } catch (TransportException $error) {
-            return HttpResult::fromTransport($error);
+            return HttpResult::createFromTransportException($error);
         }
     }
 
@@ -69,7 +69,7 @@ final class GHttpClient implements HttpClientInterface
             throw new InvalidArgumentException('Only one of json, form and body may be provided.');
         }
 
-        $headers = self::headers(array_key_exists('headers', $options) ? $options['headers'] : []);
+        $headers = self::normalizeRequestHeaders(array_key_exists('headers', $options) ? $options['headers'] : []);
         $body = null;
         if (array_key_exists('json', $options)) {
             $body = json_encode($options['json'], JSON_THROW_ON_ERROR);
@@ -89,7 +89,7 @@ final class GHttpClient implements HttpClientInterface
             $body = $options['body'];
         }
 
-        $connect = self::milliseconds(
+        $connect = self::convertTimeoutToMilliseconds(
             array_key_exists(
                 'connectTimeout',
                 $options
@@ -97,7 +97,7 @@ final class GHttpClient implements HttpClientInterface
                 'connectTimeout'
             ] : $this->connectTimeout
         );
-        $timeout = self::milliseconds(array_key_exists('timeout', $options) ? $options['timeout'] : $this->timeout);
+        $timeout = self::convertTimeoutToMilliseconds(array_key_exists('timeout', $options) ? $options['timeout'] : $this->timeout);
 
         $redirects = array_key_exists('redirects', $options) ? $options['redirects'] : false;
         $maxRedirects = array_key_exists('maxRedirects', $options) ? $options['maxRedirects'] : 5;
@@ -118,20 +118,20 @@ final class GHttpClient implements HttpClientInterface
 
             $remaining = max(1, (int) ceil(($deadline - hrtime(true) / 1e9) * 1000));
             if ($deadline <= hrtime(true) / 1e9) {
-                throw TransportException::fromCurlCode(CURLE_OPERATION_TIMEDOUT);
+                throw TransportException::createFromCurlCode(CURLE_OPERATION_TIMEDOUT);
             }
 
-            $response = $this->send($method, $url, $lines, $body, $connect, $remaining);
+            $response = $this->sendHttpRequest($method, $url, $lines, $body, $connect, $remaining);
             $location = $response->getHeader('location')[0] ?? null;
             if (!$redirects || $location === null || !in_array($response->status, [301, 302, 303, 307, 308], true)) {
                 return $response;
             }
 
             if ($hop >= $maxRedirects) {
-                throw TransportException::fromCurlCode(CURLE_TOO_MANY_REDIRECTS);
+                throw TransportException::createFromCurlCode(CURLE_TOO_MANY_REDIRECTS);
             }
 
-            $url = Redirect::sameOrigin($url, $location);
+            $url = Redirect::resolveSameOriginUrl($url, $location);
             if (($response->status === 303 && $method !== 'HEAD')
                 || (in_array($response->status, [301, 302], true) && $method === 'POST')) {
                 $method = 'GET';
@@ -145,13 +145,13 @@ final class GHttpClient implements HttpClientInterface
 
     }
 
-    private function send(string $method, string $url, array $lines, ?string $body, int $connect, int $timeout): HttpResponse
+    private function sendHttpRequest(string $method, string $url, array $lines, ?string $body, int $connect, int $timeout): HttpResponse
     {
 
         $responseHeaders = [];
         $handle = curl_init($url);
         if ($handle === false) {
-            throw TransportException::fromCurlCode(CURLE_FAILED_INIT);
+            throw TransportException::createFromCurlCode(CURLE_FAILED_INIT);
         }
 
         try {
@@ -191,12 +191,12 @@ final class GHttpClient implements HttpClientInterface
             }
 
             if (!curl_setopt_array($handle, $settings)) {
-                throw TransportException::fromCurlCode(CURLE_FAILED_INIT);
+                throw TransportException::createFromCurlCode(CURLE_FAILED_INIT);
             }
 
             $responseBody = curl_exec($handle);
             if ($responseBody === false) {
-                throw TransportException::fromCurlCode(curl_errno($handle));
+                throw TransportException::createFromCurlCode(curl_errno($handle));
             }
 
             return new HttpResponse((int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE), $responseHeaders, $responseBody);
@@ -232,7 +232,7 @@ final class GHttpClient implements HttpClientInterface
         return $this->request('DELETE', $url, $options);
     }
 
-    private static function milliseconds(mixed $seconds): int
+    private static function convertTimeoutToMilliseconds(mixed $seconds): int
     {
         if ((!is_int($seconds) && !is_float($seconds)) || !is_finite((float) $seconds)
             || $seconds <= 0 || $seconds > 2147483.647) {
@@ -242,7 +242,7 @@ final class GHttpClient implements HttpClientInterface
     }
 
     /** @return array<string, list<string>> */
-    private static function headers(mixed $input): array
+    private static function normalizeRequestHeaders(mixed $input): array
     {
 
         if (!is_array($input)) {

@@ -15,7 +15,7 @@ final class TransportException extends RuntimeException
         parent::__construct('HTTP transport failed: ' . $kind->value . '.', $curlCode);
     }
 
-    public static function fromCurlCode(int $code): self
+    public static function createFromCurlCode(int $code): self
     {
 
         if ($code === CURLE_OPERATION_TIMEDOUT) {

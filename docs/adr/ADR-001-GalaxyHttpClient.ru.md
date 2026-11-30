@@ -8,7 +8,7 @@
 ## Ответственность
 
 GalaxyHttpClient — самостоятельный синхронный буферизующий HTTP-транспорт. Требует PHP >=8.4, ext-curl,
-denetorus/galaxy-result ^0.2.0. Composer: denetorus/galaxy-http-client; PSR-4 namespace Galaxy\HttpClient; MIT.
+denetorus/galaxy-result ^0.3.0. Composer: denetorus/galaxy-http-client; PSR-4 namespace Galaxy\HttpClient; MIT.
 Нет зависимости от Application, контейнера, Validation или бизнес-API. Только тестам нужны proc_open,
 локальные сокеты и ext-openssl. Пакетов разработки в зависимостях нет.
 
@@ -19,7 +19,7 @@ GHttpClient реализует Contract\HttpClientInterface::request(): HttpResp
 ошибки транспорта вызывают TransportException. HttpResponse readonly: status, карта имён заголовков к спискам,
 body в байтах; getHeader не учитывает регистр. Сохраняется последний блок заголовков ответа.
 
-Режим GResult использует HttpResult::fromResponse/fromTransport. При HTTP-ответе data содержит status/headers/body,
+Режим GResult использует `HttpResult::createFromResponse()` / `HttpResult::createFromTransportException()`. При HTTP-ответе data содержит status/headers/body,
 включая HTTP-ошибки. При транспортной ошибке data пуст. Успех — только 2xx. Ошибки настройки/кодирования вызывают
 исключения. JSON не разбирается и не интерпретируется как бизнес-ошибка. Коды приведены ниже; consoleCode равен 1,
 context содержит category и curlCode/httpStatus без чувствительной транспортной диагностики.

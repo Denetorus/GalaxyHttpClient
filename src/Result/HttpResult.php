@@ -11,7 +11,7 @@ use Galaxy\Result\GResult;
 final class HttpResult
 {
 
-    public static function fromResponse(HttpResponse $response): GResult
+    public static function createFromResponse(HttpResponse $response): GResult
     {
 
         $result = (new GResult())->replaceData([
@@ -35,7 +35,7 @@ final class HttpResult
 
     }
 
-    public static function fromTransport(TransportException $error): GResult
+    public static function createFromTransportException(TransportException $error): GResult
     {
 
         [$code, $text, $category] = match (true) {

@@ -8,7 +8,7 @@ Date: 2026-11-28
 ## Responsibility
 
 GalaxyHttpClient is an independent synchronous buffered HTTP transport. PHP >=8.4, ext-curl,
-denetorus/galaxy-result ^0.2.0 are required. Composer name: denetorus/galaxy-http-client; PSR-4 namespace
+denetorus/galaxy-result ^0.3.0 are required. Composer name: denetorus/galaxy-http-client; PSR-4 namespace
 Galaxy\HttpClient; license MIT. There is no dependency on Application, a container, Validation or any business API.
 Test-only requirements are proc_open, local sockets and ext-openssl. No development packages are required.
 
@@ -19,7 +19,7 @@ get/post/put/patch/delete convenience methods use the raw contract. Raw HTTP sta
 transport errors throw TransportException. HttpResponse is readonly: status, normalized header-name map to lists,
 body bytes; getHeader is case insensitive. Only the final response header block is kept.
 
-Result mode uses HttpResult::fromResponse/fromTransport. A response stores status/headers/body in data,
+Result mode uses `HttpResult::createFromResponse()` / `HttpResult::createFromTransportException()`. A response stores status/headers/body in data,
 including on HTTP error. Transport failure has empty data. Only 2xx is successful. Configuration/encoding errors
 still throw. JSON bodies are neither decoded nor interpreted as business errors. Result codes are documented below;
 consoleCode is 1, context contains category and curlCode/httpStatus without sensitive transport details.

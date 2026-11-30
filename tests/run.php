@@ -42,17 +42,17 @@ try {
     $result = $client->requestResult('GET', $base . '/echo');
     same(true, $result->isSuccess());
     same(200, $result->getAllData()['status']);
-    same(113, $client->requestResult('GET', $base . '/error')->getCode());
-    same(114, $client->requestResult('GET', $base . '/redirect')->getCode());
-    same(101, $client->requestResult('GET', $base . '/slow', ['timeout' => 0.03])->getCode());
+    same(113, $client->requestResult('GET', $base . '/error')->getBusinessCode());
+    same(114, $client->requestResult('GET', $base . '/redirect')->getBusinessCode());
+    same(101, $client->requestResult('GET', $base . '/slow', ['timeout' => 0.03])->getBusinessCode());
 
     foreach ([401 => 110, 403 => 110, 408 => 101, 429 => 111, 503 => 112, 504 => 101, 500 => 113,
         502 => 113, 599 => 113, 600 => 114, 499 => 114, 404 => 114, 302 => 114] as $status => $code) {
 
-        $result = \Galaxy\HttpClient\Result\HttpResult::fromResponse(
+        $result = \Galaxy\HttpClient\Result\HttpResult::createFromResponse(
             new \Galaxy\HttpClient\Response\HttpResponse($status, ['x-test' => ['value']], 'body'),
         );
-        same($code, $result->getCode());
+        same($code, $result->getBusinessCode());
         same($status, $result->getAllData()['status']);
         same('body', $result->getAllData()['body']);
         same($status, array_values($result->getErrors())[0]['context']['httpStatus']);
@@ -62,17 +62,17 @@ try {
 
     foreach ([CURLE_COULDNT_CONNECT => 100, CURLE_OPERATION_TIMEDOUT => 101,
         CURLE_SSL_CONNECT_ERROR => 102, CURLE_RECV_ERROR => 103, CURLE_TOO_MANY_REDIRECTS => 104, 0 => 104] as $curl => $code) {
-        $result = \Galaxy\HttpClient\Result\HttpResult::fromTransport(TransportException::fromCurlCode($curl));
-        same($code, $result->getCode());
+        $result = \Galaxy\HttpClient\Result\HttpResult::createFromTransportException(TransportException::createFromCurlCode($curl));
+        same($code, $result->getBusinessCode());
         same($curl, array_values($result->getErrors())[0]['context']['curlCode']);
         same([], $result->getAllData());
     }
 
-    $binary = \Galaxy\HttpClient\Result\HttpResult::fromResponse(
+    $binary = \Galaxy\HttpClient\Result\HttpResult::createFromResponse(
         new \Galaxy\HttpClient\Response\HttpResponse(200, [], "\xff\x00"),
     );
     same("\xff\x00", $binary->getAllData()['body']);
-    same(true, \Galaxy\HttpClient\Result\HttpResult::fromResponse(
+    same(true, \Galaxy\HttpClient\Result\HttpResult::createFromResponse(
         new \Galaxy\HttpClient\Response\HttpResponse(204, [], ''),
     )->isSuccess());
     fails(fn () => $client->requestResult('GET', $base, ['unknown' => true]), InvalidArgumentException::class);
@@ -150,10 +150,10 @@ try {
     foreach ([CURLE_OPERATION_TIMEDOUT => ErrorKind::Timeout, CURLE_COULDNT_RESOLVE_HOST => ErrorKind::Connection,
             CURLE_SSL_CONNECT_ERROR => ErrorKind::Tls, CURLE_SSL_CACERT => ErrorKind::Tls,
             CURLE_RECV_ERROR => ErrorKind::Other] as $code => $kind) {
-        same($kind, TransportException::fromCurlCode($code)->kind);
+        same($kind, TransportException::createFromCurlCode($code)->kind);
     }
-    same($base . '/b?q=1', Redirect::sameOrigin($base . '/a/c', '../b?q=1'));
-    same($base . '/a/', Redirect::sameOrigin($base . '/a/b/c', '..'));
+    same($base . '/b?q=1', Redirect::resolveSameOriginUrl($base . '/a/c', '../b?q=1'));
+    same($base . '/a/', Redirect::resolveSameOriginUrl($base . '/a/b/c', '..'));
 
 } finally {
     $server->stop();
@@ -174,7 +174,7 @@ try {
     $error = fails(fn () => (new GHttpClient())->get(str_replace('http:', 'https:', $tls->url), ['timeout' => 2]),
         TransportException::class);
     same(ErrorKind::Tls, $error->kind);
-    same(102, (new GHttpClient())->requestResult('GET', str_replace('http:', 'https:', $tls->url), ['timeout' => 2])->getCode());
+    same(102, (new GHttpClient())->requestResult('GET', str_replace('http:', 'https:', $tls->url), ['timeout' => 2])->getBusinessCode());
 } finally {
     $tls?->stop();
     unlink($pem);

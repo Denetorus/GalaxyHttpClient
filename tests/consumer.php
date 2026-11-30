@@ -30,7 +30,7 @@ $installed = json_decode(file_get_contents($root . '/vendor/composer/installed.j
 $package = array_values(array_filter($installed['packages'],
     static fn (array $p): bool => $p['name'] === 'denetorus/galaxy-http-client'))[0];
 $assert(in_array('MIT', $package['license'], true), 'MIT metadata missing.');
-$assert($package['require']['denetorus/galaxy-result'] === '^0.2.0', 'Result constraint differs.');
+$assert($package['require']['denetorus/galaxy-result'] === '^0.3.0', 'Result constraint differs.');
 $assert(isset($package['require']['ext-curl']), 'cURL extension requirement missing.');
 $base = realpath($root . '/vendor/denetorus/galaxy-http-client');
 $assert(!is_link($base), 'Package must be a physical install.');
@@ -45,9 +45,9 @@ $client = new GHttpClient();
 $assert($client instanceof HttpClientInterface, 'Client interface missing.');
 $response = new HttpResponse(200, ['x-test' => ['a', 'b']], 'body');
 $assert($response->getHeader('X-TEST') === ['a', 'b'], 'Header lookup differs.');
-$assert(HttpResult::fromResponse($response)->getCode() === 0, 'Success classification differs.');
-$assert(HttpResult::fromResponse(new HttpResponse(503, [], 'unavailable'))->getCode() === 112,
+$assert(HttpResult::createFromResponse($response)->getBusinessCode() === 0, 'Success classification differs.');
+$assert(HttpResult::createFromResponse(new HttpResponse(503, [], 'unavailable'))->getBusinessCode() === 112,
     'Response failure classification differs.');
-$assert(HttpResult::fromTransport(TransportException::fromCurlCode(CURLE_COULDNT_CONNECT))->getCode() === 100,
+$assert(HttpResult::createFromTransportException(TransportException::createFromCurlCode(CURLE_COULDNT_CONNECT))->getBusinessCode() === 100,
     'Transport classification differs.');
 echo 'PASS consumer: ', $checks, ' checks; runtime-only dependencies, MIT, PSR-4 and installed classes.', PHP_EOL;

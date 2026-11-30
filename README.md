@@ -13,7 +13,9 @@ Version **0.1.0** is available from [Packagist](https://packagist.org/packages/d
 composer require denetorus/galaxy-http-client:0.1.0
 ```
 
-Runtime requirements: PHP >=8.4, ext-curl and GalaxyResult ^0.2.0 from Packagist. Result is a mandatory Composer
+The requirements and examples below describe the current source. The published 0.1.0 release uses GalaxyResult ^0.2.0 and `getCode()`.
+
+Runtime requirements: PHP >=8.4, ext-curl and GalaxyResult ^0.3.0 from Packagist. Result is a mandatory Composer
 dependency even when using only raw responses. No GalaxyApplication, GalaxyValidation, framework container or
 HTTP server is required by the library. Test tooling additionally needs proc_open, local sockets and ext-openssl
 for an ephemeral self-signed certificate. There are no development package dependencies.
@@ -34,7 +36,7 @@ $response = $client->request('GET', $url, ['query' => ['page' => 1]]);
 echo 'HTTP ', $response->status, PHP_EOL;
 
 $result = $client->requestResult('POST', $url, ['json' => ['value' => 42]]);
-echo 'Result ', $result->getCode(), ', console ', $result->getConsoleCode(), PHP_EOL;
+echo 'Result ', $result->getBusinessCode(), ', console ', $result->getConsoleCode(), PHP_EOL;
 ```
 
 Do not send secrets to an untrusted endpoint. Error response data still contains raw headers and body;
@@ -98,7 +100,7 @@ credentials, response body and raw cURL diagnostics.
 
 Range 100–150 belongs to this component; other codes in it are unused. consoleCode defaults to 1 for errors.
 Context contains category (timeout/unavailable/upstream_response) and curlCode or httpStatus. The client does
-not choose an application's outgoing HTTP status. HttpResult::fromResponse/fromTransport expose the same mapper.
+not choose an application's outgoing HTTP status. `HttpResult::createFromResponse()` / `HttpResult::createFromTransportException()` expose the same mapper.
 
 ## Boundaries and checks
 

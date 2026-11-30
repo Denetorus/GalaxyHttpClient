@@ -13,7 +13,9 @@ MIT. Copyright (c) 2026 Mylnikov Denis.
 composer require denetorus/galaxy-http-client:0.1.0
 ```
 
-Для работы нужны PHP >=8.4, ext-curl и GalaxyResult ^0.2.0 из Packagist. Result — обязательная зависимость Composer,
+Требования и примеры ниже относятся к текущим исходникам. Опубликованная версия 0.1.0 использует GalaxyResult ^0.2.0 и метод `getCode()`.
+
+Для работы нужны PHP >=8.4, ext-curl и GalaxyResult ^0.3.0 из Packagist. Result — обязательная зависимость Composer,
 даже при использовании только обычных ответов. GalaxyApplication, GalaxyValidation, контейнер фреймворка и HTTP-сервер
 библиотеке не требуются. Для тестов дополнительно нужны proc_open, локальные сокеты и ext-openssl для временного
 самоподписанного сертификата. Пакетов разработки в зависимостях нет.
@@ -34,7 +36,7 @@ $response = $client->request('GET', $url, ['query' => ['page' => 1]]);
 echo 'HTTP ', $response->status, PHP_EOL;
 
 $result = $client->requestResult('POST', $url, ['json' => ['value' => 42]]);
-echo 'Result ', $result->getCode(), ', console ', $result->getConsoleCode(), PHP_EOL;
+echo 'Result ', $result->getBusinessCode(), ', console ', $result->getConsoleCode(), PHP_EOL;
 ```
 
 Не передавайте секреты недоверенному endpoint. Данные ошибочного HTTP-ответа сохраняют исходные headers/body;
@@ -96,7 +98,7 @@ credentials, body или исходную диагностику cURL.
 
 Диапазон 100–150 закреплён за компонентом, прочие коды в нём не используются. Для ошибок consoleCode по умолчанию 1.
 Контекст содержит category (timeout/unavailable/upstream_response) и curlCode либо httpStatus. Клиент не выбирает
-исходящий HTTP-статус приложения. HttpResult::fromResponse/fromTransport предоставляют ту же классификацию.
+исходящий HTTP-статус приложения. `HttpResult::createFromResponse()` / `HttpResult::createFromTransportException()` предоставляют ту же классификацию.
 
 ## Ограничения и проверки
 
